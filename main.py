@@ -1,15 +1,12 @@
-import glob,json,re
-M={'happy':'yay','sad':'sorry','tired':'rest','anxious':'breathe','angry':'vent','excited':'thrilling','lonely':'company','bored':'game'}
-W=lambda s:re.findall(r'\w+',s)
-N=lambda s:[w for w in W(s) if w!='I' and w[0].isupper()]
-f=glob.glob('/input/*.in')[0]
-d=json.load(open(f,encoding='utf-8'))
-m={w.lower() for w in W(d['message']) if len(w)>=3}
-r=[]
-for h in d['history']:
- if h[:6]=='user: ':
-  t=h[6:]
-  if any(w.lower() in m for w in W(t)):r+=N(t)
-s=N(d['message'])
-p=d['name']+', '+M[d['mood']]+'! '+(' '.join(r)+' ' if r else '')+'that sounds lovely.'
-open('/output/'+f[7:-3]+'.out','w').write(json.dumps({'reply':p,'remember':[' '.join(s)] if s else []})+'\n')
+import os,json,re
+M=dict(happy='yay',sad='sorry',tired='rest',anxious='breathe',angry='vent',excited='thrilling',lonely='company',bored='game')
+W=re.compile(r'\w+').findall
+N=lambda w:[x for x in w if x!='I'and x[0].isupper()]
+f=os.listdir('/input')[0]
+d=json.load(open('/input/'+f,'rb'))
+g=W(d['message'])
+m={w.lower()for w in g if w[2:]}
+r=[n for h in d['history']if h[0]=='u'and(w:=W(h[6:]))and set(map(str.lower,w))&m for n in N(w)]
+s=N(g)
+p=' '.join([d['name']+',',M[d['mood']]+'!',*r,'that sounds lovely.'])
+open(f'/output/{f[:-3]}.out','w').write(json.dumps({'reply':p,'remember':[' '.join(s)]*(s>[])})+'\n')
